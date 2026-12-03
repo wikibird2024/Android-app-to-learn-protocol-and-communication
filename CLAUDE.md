@@ -28,7 +28,7 @@ APK and firmware are built only in GitHub CI (disk on this machine is tight);
 CI turns APK build errors into a readable annotation.
 
 Release signing: one fixed key so each APK installs as an update. The
-keystore lives in `~/HaoTran/keys/` (never in the repo; back it up: losing it
+keystore lives in `~/.keys/android/` (never in the repo; back it up: losing it
 means no more updates). CI reads the repo secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`;
 versionCode = CI run number. The "APK signer" notice must show SHA-256
