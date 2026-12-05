@@ -48,6 +48,7 @@ class ToolInfo {
     required this.oneLine,
     required this.needs,
     required this.builder,
+    this.shortName,
   });
 
   final String id;
@@ -57,26 +58,31 @@ class ToolInfo {
   final String oneLine;
   final ToolNeeds needs;
   final WidgetBuilder builder;
+
+  /// One or two words for the home tile; null when [name] is short already.
+  final String? shortName;
+
+  String get tileName => shortName ?? name;
 }
 
 final toolCatalog = <ToolInfo>[
-  ToolInfo(id: 'tcp', name: 'TCP socket', layer: ToolLayer.network, icon: Icons.cable, oneLine: 'Raw bytes to any host:port', needs: ToolNeeds.phone, builder: (_) => const SocketTool(isUdp: false)),
-  ToolInfo(id: 'udp', name: 'UDP socket', layer: ToolLayer.network, icon: Icons.send, oneLine: 'Datagrams, no connection', needs: ToolNeeds.phone, builder: (_) => const SocketTool(isUdp: true)),
+  ToolInfo(id: 'tcp', name: 'TCP socket', layer: ToolLayer.network, icon: Icons.cable, oneLine: 'Raw bytes to any host:port', needs: ToolNeeds.phone, builder: (_) => const SocketTool(isUdp: false), shortName: 'TCP'),
+  ToolInfo(id: 'udp', name: 'UDP socket', layer: ToolLayer.network, icon: Icons.send, oneLine: 'Datagrams, no connection', needs: ToolNeeds.phone, builder: (_) => const SocketTool(isUdp: true), shortName: 'UDP'),
   ToolInfo(id: 'mqtt', name: 'MQTT', layer: ToolLayer.network, icon: Icons.hub, oneLine: 'Publish / subscribe through a broker', needs: ToolNeeds.phone, builder: (_) => const MqttTool()),
   ToolInfo(id: 'http', name: 'HTTP', layer: ToolLayer.network, icon: Icons.http, oneLine: 'Raw HTTP/1.1 requests (REST APIs)', needs: ToolNeeds.phone, builder: (_) => const HttpTool()),
   ToolInfo(id: 'websocket', name: 'WebSocket', layer: ToolLayer.network, icon: Icons.swap_horiz, oneLine: 'Two-way messages over HTTP', needs: ToolNeeds.phone, builder: (_) => const WebSocketTool()),
   ToolInfo(id: 'coap', name: 'CoAP', layer: ToolLayer.network, icon: Icons.memory, oneLine: 'REST for tiny devices, over UDP', needs: ToolNeeds.phone, builder: (_) => const CoapTool()),
-  ToolInfo(id: 'mdns', name: 'mDNS finder', layer: ToolLayer.network, icon: Icons.travel_explore, oneLine: 'Find devices by name on the LAN', needs: ToolNeeds.phone, builder: (_) => const MdnsTool()),
-  ToolInfo(id: 'modbus', name: 'Modbus master', layer: ToolLayer.wired, icon: Icons.factory, oneLine: 'RTU (RS-485) or TCP registers and coils', needs: ToolNeeds.phone, builder: (_) => const ModbusTool()),
-  ToolInfo(id: 'serial', name: 'Serial terminal', layer: ToolLayer.wired, icon: Icons.terminal, oneLine: 'UART over USB-OTG or Bluetooth SPP', needs: ToolNeeds.usbAdapter, builder: (_) => const SerialTool()),
-  ToolInfo(id: 'ble', name: 'BLE scanner + GATT', layer: ToolLayer.wireless, icon: Icons.bluetooth_searching, oneLine: 'Adverts, services, read / write / notify', needs: ToolNeeds.phone, builder: (_) => const BleTool()),
-  ToolInfo(id: 'nfc', name: 'NFC tags', layer: ToolLayer.wireless, icon: Icons.nfc, oneLine: 'Read and write NDEF records', needs: ToolNeeds.phone, builder: (_) => const NfcTool()),
-  ToolInfo(id: 'bridge', name: 'ESP32 bridge', layer: ToolLayer.wired, icon: Icons.developer_board, oneLine: 'Connect the bridge; raw command console', needs: ToolNeeds.bridge, builder: (_) => const BridgeTool()),
+  ToolInfo(id: 'mdns', name: 'mDNS finder', layer: ToolLayer.network, icon: Icons.travel_explore, oneLine: 'Find devices by name on the LAN', needs: ToolNeeds.phone, builder: (_) => const MdnsTool(), shortName: 'mDNS'),
+  ToolInfo(id: 'modbus', name: 'Modbus master', layer: ToolLayer.wired, icon: Icons.factory, oneLine: 'RTU (RS-485) or TCP registers and coils', needs: ToolNeeds.phone, builder: (_) => const ModbusTool(), shortName: 'Modbus'),
+  ToolInfo(id: 'serial', name: 'Serial terminal', layer: ToolLayer.wired, icon: Icons.terminal, oneLine: 'UART over USB-OTG or Bluetooth SPP', needs: ToolNeeds.usbAdapter, builder: (_) => const SerialTool(), shortName: 'Serial'),
+  ToolInfo(id: 'ble', name: 'BLE scanner + GATT', layer: ToolLayer.wireless, icon: Icons.bluetooth_searching, oneLine: 'Adverts, services, read / write / notify', needs: ToolNeeds.phone, builder: (_) => const BleTool(), shortName: 'BLE'),
+  ToolInfo(id: 'nfc', name: 'NFC tags', layer: ToolLayer.wireless, icon: Icons.nfc, oneLine: 'Read and write NDEF records', needs: ToolNeeds.phone, builder: (_) => const NfcTool(), shortName: 'NFC'),
+  ToolInfo(id: 'bridge', name: 'ESP32 bridge', layer: ToolLayer.wired, icon: Icons.developer_board, oneLine: 'Connect the bridge; raw command console', needs: ToolNeeds.bridge, builder: (_) => const BridgeTool(), shortName: 'Bridge'),
   ToolInfo(id: 'i2c', name: 'I2C', layer: ToolLayer.wired, icon: Icons.linear_scale, oneLine: 'Scan, read and write registers', needs: ToolNeeds.bridge, builder: (_) => const I2cTool()),
   ToolInfo(id: 'spi', name: 'SPI', layer: ToolLayer.wired, icon: Icons.compare_arrows, oneLine: 'Full-duplex byte transfers', needs: ToolNeeds.bridge, builder: (_) => const SpiTool()),
-  ToolInfo(id: 'can', name: 'CAN bus', layer: ToolLayer.wired, icon: Icons.directions_car, oneLine: 'Monitor and send frames (TWAI)', needs: ToolNeeds.bridge, builder: (_) => const CanTool()),
+  ToolInfo(id: 'can', name: 'CAN bus', layer: ToolLayer.wired, icon: Icons.directions_car, oneLine: 'Monitor and send frames (TWAI)', needs: ToolNeeds.bridge, builder: (_) => const CanTool(), shortName: 'CAN'),
   ToolInfo(id: 'onewire', name: '1-Wire', layer: ToolLayer.wired, icon: Icons.thermostat, oneLine: 'ROM search, DS18B20 temperature', needs: ToolNeeds.bridge, builder: (_) => const OneWireTool()),
-  ToolInfo(id: 'wifi', name: 'Wi-Fi setup', layer: ToolLayer.wireless, icon: Icons.wifi, oneLine: 'Join the bridge to a network', needs: ToolNeeds.bridge, builder: (_) => const WifiTool()),
+  ToolInfo(id: 'wifi', name: 'Wi-Fi setup', layer: ToolLayer.wireless, icon: Icons.wifi, oneLine: 'Join the bridge to a network', needs: ToolNeeds.bridge, builder: (_) => const WifiTool(), shortName: 'Wi-Fi'),
   ToolInfo(id: 'espnow', name: 'ESP-NOW', layer: ToolLayer.wireless, icon: Icons.podcasts, oneLine: 'ESP32 to ESP32, no router', needs: ToolNeeds.bridge, builder: (_) => const EspNowTool()),
   ToolInfo(id: 'zigbee', name: 'Zigbee', layer: ToolLayer.wireless, icon: Icons.lightbulb_outline, oneLine: 'Form a network, pair, switch on/off', needs: ToolNeeds.bridgeC6, builder: (_) => const ZigbeeTool()),
   ToolInfo(id: 'thread', name: 'Thread', layer: ToolLayer.wireless, icon: Icons.device_hub, oneLine: 'OpenThread CLI on the bridge', needs: ToolNeeds.bridgeC6, builder: (_) => const ThreadTool()),

@@ -9,11 +9,11 @@ import 'package:protocol_lab/core/settings/tool_settings.dart';
 import 'package:protocol_lab/tools/tool_catalog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pumpApp(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
-  final preferences = await SharedPreferences.getInstance();
+Future<void> _pumpApp(WidgetTester tester, {Map<String, Object> preferences = const {}}) async {
+  SharedPreferences.setMockInitialValues(preferences);
+  final store = await SharedPreferences.getInstance();
   await tester.pumpWidget(
-    ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(preferences)], child: const ProtocolLabApp()),
+    ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(store)], child: const ProtocolLabApp()),
   );
   await tester.pumpAndSettle();
 }
@@ -23,8 +23,60 @@ void main() {
     await _pumpApp(tester);
     expect(find.text('Network / IoT'), findsOneWidget);
     for (final tool in toolCatalog.take(5)) {
-      expect(find.text(tool.name), findsOneWidget);
+      expect(find.byKey(ValueKey('tile-${tool.id}')), findsOneWidget, reason: tool.id);
     }
+  });
+
+  for (final (label, preferences) in [
+    ('a beginner: Start here', <String, Object>{}),
+    ('later: Recent', <String, Object>{'home.startHereClosed': true, 'home.recent': ['mqtt', 'i2c', 'modbus', 'serial']}),
+  ]) {
+    testWidgets('home fits a phone screen for $label: every usable tool is a tile, no scrolling', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400); // a common phone, 2.75 px per dp
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await _pumpApp(tester, preferences: preferences);
+      final isBeginner = preferences.isEmpty;
+      expect(find.byKey(const ValueKey('home-start-here')), isBeginner ? findsOneWidget : findsNothing);
+      expect(find.byKey(const ValueKey('recent-modbus')), isBeginner ? findsNothing : findsOneWidget);
+      final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      for (final tool in toolCatalog.where((tool) => tool.needs != ToolNeeds.bridgeC6 && tool.needs != ToolNeeds.learnOnly)) {
+        final tile = find.byKey(ValueKey('tile-${tool.id}'));
+        expect(tile, findsOneWidget, reason: tool.id);
+        expect(tester.getRect(tile).bottom, lessThanOrEqualTo(screenHeight), reason: '${tool.id} is below the screen');
+      }
+    });
+  }
+
+  testWidgets('C6-only and notes-only tools sit under More', (tester) async {
+    await _pumpApp(tester);
+    expect(find.byKey(const ValueKey('tile-zigbee')), findsNothing);
+    expect(find.byKey(const ValueKey('tile-lora')), findsNothing);
+    await tester.dragUntilVisible(find.byKey(const ValueKey('home-more')), find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.tap(find.byKey(const ValueKey('home-more')));
+    await tester.pumpAndSettle();
+    for (final id in ['zigbee', 'thread', 'lora', 'lin']) {
+      expect(find.byKey(ValueKey('tool-$id')), findsOneWidget, reason: id);
+    }
+  });
+
+  testWidgets('Start here: opening a step ticks it; Hide keeps it hidden and shows Recent', (tester) async {
+    await _pumpApp(tester);
+    expect(find.byKey(const ValueKey('home-start-here')), findsOneWidget);
+    expect(find.byKey(const ValueKey('recent-tcp')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('start-tcp')));
+    await tester.pumpAndSettle();
+    expect(find.text('Setup'), findsOneWidget); // the TCP tool opened
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const ValueKey('start-tcp')), matching: find.byIcon(Icons.check_circle)), findsOneWidget);
+    expect(find.byKey(const ValueKey('recent-tcp')), findsNothing, reason: 'Recent waits until Start here is gone');
+    await tester.tap(find.byKey(const ValueKey('home-start-here-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-start-here')), findsNothing);
+    expect(find.byKey(const ValueKey('recent-tcp')), findsOneWidget);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('home.startHereClosed'), isTrue);
   });
 
   // Tools that start native work (BLE scan, NFC, serial list) on open are
