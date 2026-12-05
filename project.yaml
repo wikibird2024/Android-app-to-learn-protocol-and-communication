@@ -1,0 +1,12 @@
+schema: ht.project/v1
+id: protocol-lab
+name: Protocol Lab
+kind: app                      # phone face; also holds the ESP32 bridge firmware
+status: active
+summary: Phone app + ESP32 bridge for using and learning protocols
+speaks: [haolink/1]            # Dart codec in app/lib/protocols/haolink
+commands:
+  test: cd app && flutter test
+links:
+  app: app/README.md
+  bridge: firmware/bridge/README.md
