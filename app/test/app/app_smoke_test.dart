@@ -19,9 +19,11 @@ Future<void> _pumpApp(WidgetTester tester, {Map<String, Object> preferences = co
 }
 
 void main() {
-  testWidgets('home lists every tool by layer', (tester) async {
+  testWidgets('home groups tools by what they need, with no marks on the tiles', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('Network / IoT'), findsOneWidget);
+    expect(find.text('Phone only'), findsOneWidget);
+    expect(find.text('With hardware'), findsOneWidget);
+    expect(find.byType(Badge), findsNothing);
     for (final tool in toolCatalog.take(5)) {
       expect(find.byKey(ValueKey('tile-${tool.id}')), findsOneWidget, reason: tool.id);
     }
@@ -52,8 +54,11 @@ void main() {
     await _pumpApp(tester);
     expect(find.byKey(const ValueKey('tile-zigbee')), findsNothing);
     expect(find.byKey(const ValueKey('tile-lora')), findsNothing);
-    await tester.dragUntilVisible(find.byKey(const ValueKey('home-more')), find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.ensureVisible(find.byKey(const ValueKey('home-more')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('home-more')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1000)); // the opened list
     await tester.pumpAndSettle();
     for (final id in ['zigbee', 'thread', 'lora', 'lin']) {
       expect(find.byKey(ValueKey('tool-$id')), findsOneWidget, reason: id);

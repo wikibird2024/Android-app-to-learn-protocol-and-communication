@@ -7,7 +7,9 @@ import '../tools/tool_catalog.dart';
 import 'home_memory.dart';
 
 /// Home fits on one screen: "Start here" for a beginner, the tools opened
-/// last, then every usable tool as a small icon tile, grouped by layer.
+/// last, then every usable tool as a small icon tile, grouped by what it
+/// needs: the phone alone, or extra hardware (the header says it once, so
+/// tiles carry no marks).
 /// Tools that need an ESP32-C6 or exist only as notes sit under "More".
 /// Typing in the search shows full rows with the one-line description.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -20,6 +22,17 @@ class HomeScreen extends ConsumerStatefulWidget {
 /// Tools kept out of the main grid: they need hardware few people have, or
 /// are notes only.
 bool _isRarelyUsable(ToolInfo tool) => tool.needs == ToolNeeds.bridgeC6 || tool.needs == ToolNeeds.learnOnly;
+
+/// The home groups: title, what it needs, icon, and its tools in catalog
+/// order (bridge tools before the USB one).
+final _needGroups = [
+  ('Phone only', 'Wi-Fi, mobile data, BLE, NFC', Icons.smartphone, [for (final tool in toolCatalog) if (tool.needs == ToolNeeds.phone) tool]),
+  ('With hardware', 'ESP32 bridge or USB cable', Icons.developer_board, [
+    for (final needs in [ToolNeeds.bridge, ToolNeeds.usbAdapter])
+      for (final tool in toolCatalog)
+        if (tool.needs == needs) tool,
+  ]),
+];
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _query = '';
@@ -129,11 +142,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ],
-      for (final layer in ToolLayer.values) ...[
-        SliverToBoxAdapter(child: _GroupHeader(title: layer.title, subtitle: layer.subtitle, icon: layer.icon)),
-        _tileGrid([for (final tool in toolCatalog) if (tool.layer == layer && !_isRarelyUsable(tool)) tool], keyPrefix: 'tile'),
+      for (final (title, subtitle, icon, tools) in _needGroups) ...[
+        SliverToBoxAdapter(child: _GroupHeader(title: title, subtitle: subtitle, icon: icon)),
+        _tileGrid(tools, keyPrefix: 'tile'),
       ],
-      const SliverToBoxAdapter(child: _NeedsLegend()),
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 24),
@@ -197,33 +209,8 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
-/// Says what the small badges on the tiles mean.
-class _NeedsLegend extends StatelessWidget {
-  const _NeedsLegend();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Padding(
-      key: const ValueKey('home-needs-legend'),
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-      child: Wrap(
-        spacing: 16,
-        children: [
-          for (final needs in [ToolNeeds.bridge, ToolNeeds.usbAdapter])
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [Icon(needs.icon, size: 14, color: style?.color), const SizedBox(width: 4), Text('needs ${needs.label}', style: style)],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// One tool as an icon with its name. Long-press shows what it does and what
-/// it needs; a small badge marks tools that need more than the phone.
+/// it needs.
 class _ToolTileButton extends StatelessWidget {
   const _ToolTileButton({super.key, required this.tool, required this.onTap});
 
@@ -245,17 +232,11 @@ class _ToolTileButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
           child: Column(
             children: [
-              Badge(
-                isLabelVisible: needsMore,
-                backgroundColor: colors.surfaceContainerHighest,
-                offset: const Offset(6, -4),
-                label: Icon(tool.needs.icon, size: 11, color: colors.onSurfaceVariant),
-                child: CircleAvatar(
-                  radius: 22,
-                  backgroundColor: colors.secondaryContainer,
-                  foregroundColor: colors.onSecondaryContainer,
-                  child: Icon(tool.icon, size: 22),
-                ),
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: colors.secondaryContainer,
+                foregroundColor: colors.onSecondaryContainer,
+                child: Icon(tool.icon, size: 22),
               ),
               const SizedBox(height: 4),
               Text(tool.tileName, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelMedium),
