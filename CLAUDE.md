@@ -62,6 +62,10 @@ versionCode = CI run number. The "APK signer" notice must show SHA-256
   state in `cmd_*.c` has a single user. Events (CAN rx, ESP-NOW, Zigbee
   joins) go out with `BridgeIo_SendEvent`. Zigbee is built only when the
   chip has 802.15.4 (`CONFIG_BRIDGE_ZIGBEE`, C6/H2).
+- **Status colors come only from `lib/app/ht_tokens.dart`** (HT ecosystem
+  spec §10: health, connection, Stop). It is a copy of
+  `HT_ecosystem/design/generated/ht_tokens.dart`: never edit it, copy it
+  again when the tokens change. A test fails on any other color code in `lib/`.
 - Each tool has a Learn note `app/assets/learn/<tool id>.md`
   (Markdown, rendered by flutter_markdown_plus); a test fails
   when one is missing.

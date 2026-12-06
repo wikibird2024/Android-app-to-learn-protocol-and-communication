@@ -371,6 +371,7 @@ class _CanToolState extends ConsumerState<CanTool> with BridgeToolState<CanTool>
         const Text('Needs a CAN transceiver (SN65HVD230, 3.3 V) and 120 Ω at both ends of the bus.'),
         FilledButton.icon(
           onPressed: isBusy ? null : (_isRunning ? _stop : _start),
+          style: _isRunning ? FilledButton.styleFrom(backgroundColor: StatusColors.of(context).shared.actionStop) : null,
           icon: Icon(_isRunning ? Icons.stop : Icons.play_arrow),
           label: Text(_isRunning ? 'Stop' : 'Start (normal mode)'),
         ),

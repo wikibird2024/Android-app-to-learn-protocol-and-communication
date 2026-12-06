@@ -62,10 +62,18 @@ class ToolScaffold extends StatelessWidget {
                 Row(
                   children: [
                     if (isConnected != null) ...[
-                      Icon(Icons.circle, size: 9, color: isConnected! ? StatusColors.of(context).ok : Theme.of(context).colorScheme.outline),
+                      // Connection is not health (spec §10.2): offline is a hollow gray ring, never red.
+                      Icon(
+                        isConnected! ? Icons.circle : Icons.circle_outlined,
+                        key: ValueKey(isConnected! ? 'link-connected' : 'link-offline'),
+                        size: 9,
+                        color: isConnected! ? StatusColors.of(context).shared.connectionConnected : StatusColors.of(context).shared.connectionOffline,
+                      ),
                       const SizedBox(width: 6),
                     ],
-                    Flexible(child: Text(status!, style: Theme.of(context).textTheme.bodySmall, overflow: TextOverflow.ellipsis)),
+                    Flexible(
+                      child: Text(status!, style: Theme.of(context).textTheme.bodySmall, overflow: TextOverflow.ellipsis),
+                    ),
                   ],
                 ),
             ],

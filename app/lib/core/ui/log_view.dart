@@ -311,7 +311,7 @@ class _FlowTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: monospace.copyWith(fontSize: 12, color: isNote ? status.note : null, fontStyle: isNote ? FontStyle.italic : null),
                       ),
-                      Text(detail, style: monospace.copyWith(fontSize: 10, color: step != null && step.isRetry ? status.warn : theme.colorScheme.onSurfaceVariant)),
+                      Text(detail, style: monospace.copyWith(fontSize: 10, color: step != null && step.isRetry ? status.shared.healthWarning : theme.colorScheme.onSurfaceVariant)),
                     ],
                   ),
                 ),

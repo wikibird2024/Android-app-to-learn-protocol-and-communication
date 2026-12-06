@@ -216,7 +216,11 @@ class _ModbusToolState extends ConsumerState<ModbusTool> {
             if (!isWrite) ...[
               SizedBox(width: 110, child: LabeledField(controller: _fields['pollMs'], label: 'Poll (ms)', isNumber: true)),
               const SizedBox(width: 8),
-              OutlinedButton(onPressed: _master == null ? null : _togglePoll, child: Text(_pollTimer == null ? 'Poll' : 'Stop')),
+              OutlinedButton(
+                onPressed: _master == null ? null : _togglePoll,
+                style: _pollTimer == null ? null : OutlinedButton.styleFrom(foregroundColor: StatusColors.of(context).shared.actionStop),
+                child: Text(_pollTimer == null ? 'Poll' : 'Stop'),
+              ),
             ],
           ]),
           const Divider(height: 24),

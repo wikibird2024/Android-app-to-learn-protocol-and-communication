@@ -119,9 +119,9 @@ class _WirePainter extends CustomPainter {
   Color _markColor(WireMarkKind kind) => switch (kind) {
     WireMarkKind.field => colors.primary,
     WireMarkKind.data => colors.tertiary,
-    WireMarkKind.ack => status.ok,
+    WireMarkKind.ack => status.shared.healthOk,
     WireMarkKind.nack => colors.error,
-    WireMarkKind.stuff => status.warn,
+    WireMarkKind.stuff => status.shared.healthWarning,
   };
 
   void _text(Canvas canvas, String text, Offset at, Color color, {double? maxWidth}) {
@@ -138,7 +138,7 @@ class _WirePainter extends CustomPainter {
 
     // Stuff bits: a shaded column across every lane.
     for (final mark in trace.marks.where((mark) => mark.kind == WireMarkKind.stuff)) {
-      canvas.drawRect(Rect.fromLTRB(x(mark.startNs), lanesTop, x(mark.endNs), lanesBottom), Paint()..color = status.warn.withValues(alpha: 0.25));
+      canvas.drawRect(Rect.fromLTRB(x(mark.startNs), lanesTop, x(mark.endNs), lanesBottom), Paint()..color = status.shared.healthWarning.withValues(alpha: 0.25));
     }
 
     // Span labels with a bracket line under each.

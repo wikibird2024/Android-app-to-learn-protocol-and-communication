@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ht_tokens.dart';
+
 const _seedColor = Colors.indigo;
 
 final lightTheme = _theme(Brightness.light);
@@ -10,26 +12,19 @@ ThemeData _theme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
   return ThemeData(
     colorScheme: colors,
-    extensions: [
-      StatusColors(
-        ok: isDark ? const Color(0xff7bd88f) : const Color(0xff1e8e3e),
-        warn: isDark ? const Color(0xffffc857) : const Color(0xffb26a00),
-        sent: colors.primary,
-        received: colors.tertiary,
-        note: colors.outline,
-      ),
-    ],
+    extensions: [StatusColors(shared: isDark ? htDark : htLight, sent: colors.primary, received: colors.tertiary, note: colors.outline)],
   );
 }
 
-/// What a color means, the same on every screen: green = connected, sent
-/// lines in primary, received in tertiary (like a serial terminal's two
-/// colors). Errors use the theme's own `colorScheme.error`.
+/// What a color means, the same on every screen. Status (health,
+/// connection, Stop) comes from the HT ecosystem's shared tokens
+/// (`ht_tokens.dart`, spec §10), never a color picked here. Sent lines use
+/// primary and received tertiary (like a serial terminal's two colors).
+/// Errors in text use the theme's own `colorScheme.error`.
 class StatusColors extends ThemeExtension<StatusColors> {
-  const StatusColors({required this.ok, required this.warn, required this.sent, required this.received, required this.note});
+  const StatusColors({required this.shared, required this.sent, required this.received, required this.note});
 
-  final Color ok;
-  final Color warn;
+  final HtColors shared;
   final Color sent;
   final Color received;
   final Color note;
@@ -37,20 +32,15 @@ class StatusColors extends ThemeExtension<StatusColors> {
   static StatusColors of(BuildContext context) => Theme.of(context).extension<StatusColors>()!;
 
   @override
-  StatusColors copyWith({Color? ok, Color? warn, Color? sent, Color? received, Color? note}) => StatusColors(
-    ok: ok ?? this.ok,
-    warn: warn ?? this.warn,
-    sent: sent ?? this.sent,
-    received: received ?? this.received,
-    note: note ?? this.note,
-  );
+  StatusColors copyWith({HtColors? shared, Color? sent, Color? received, Color? note}) =>
+      StatusColors(shared: shared ?? this.shared, sent: sent ?? this.sent, received: received ?? this.received, note: note ?? this.note);
 
+  // Token colors switch at the halfway point (light ↔ dark), the rest blend.
   @override
   StatusColors lerp(StatusColors? other, double t) => other == null
       ? this
       : StatusColors(
-          ok: Color.lerp(ok, other.ok, t)!,
-          warn: Color.lerp(warn, other.warn, t)!,
+          shared: t < 0.5 ? shared : other.shared,
           sent: Color.lerp(sent, other.sent, t)!,
           received: Color.lerp(received, other.received, t)!,
           note: Color.lerp(note, other.note, t)!,
