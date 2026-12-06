@@ -11,6 +11,7 @@ import 'mdns/mdns_tool.dart';
 import 'modbus/modbus_tool.dart';
 import 'mqtt/mqtt_tool.dart';
 import 'nfc/nfc_tool.dart';
+import 'qr/qr_tool.dart';
 import 'serial/serial_tool.dart';
 import 'socket/socket_tool.dart';
 import 'websocket/websocket_tool.dart';
@@ -73,6 +74,7 @@ final toolCatalog = <ToolInfo>[
   ToolInfo(id: 'websocket', name: 'WebSocket', layer: ToolLayer.network, icon: Icons.swap_horiz, oneLine: 'Two-way messages over HTTP', needs: ToolNeeds.phone, builder: (_) => const WebSocketTool()),
   ToolInfo(id: 'coap', name: 'CoAP', layer: ToolLayer.network, icon: Icons.memory, oneLine: 'REST for tiny devices, over UDP', needs: ToolNeeds.phone, builder: (_) => const CoapTool()),
   ToolInfo(id: 'mdns', name: 'mDNS finder', layer: ToolLayer.network, icon: Icons.travel_explore, oneLine: 'Find devices by name on the LAN', needs: ToolNeeds.phone, builder: (_) => const MdnsTool(), shortName: 'mDNS'),
+  ToolInfo(id: 'qr', name: 'QR codes', layer: ToolLayer.network, icon: Icons.qr_code_scanner, oneLine: 'Scan to connect; see what a code holds', needs: ToolNeeds.phone, builder: (_) => const QrTool(), shortName: 'QR'),
   ToolInfo(id: 'modbus', name: 'Modbus master', layer: ToolLayer.wired, icon: Icons.factory, oneLine: 'RTU (RS-485) or TCP registers and coils', needs: ToolNeeds.phone, builder: (_) => const ModbusTool(), shortName: 'Modbus'),
   ToolInfo(id: 'serial', name: 'Serial terminal', layer: ToolLayer.wired, icon: Icons.terminal, oneLine: 'UART over USB-OTG or Bluetooth SPP', needs: ToolNeeds.usbAdapter, builder: (_) => const SerialTool(), shortName: 'Serial'),
   ToolInfo(id: 'ble', name: 'BLE scanner + GATT', layer: ToolLayer.wireless, icon: Icons.bluetooth_searching, oneLine: 'Adverts, services, read / write / notify', needs: ToolNeeds.phone, builder: (_) => const BleTool(), shortName: 'BLE'),

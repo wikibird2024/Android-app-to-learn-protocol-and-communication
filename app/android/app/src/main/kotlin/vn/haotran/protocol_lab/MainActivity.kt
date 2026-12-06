@@ -15,6 +15,9 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.hoho.android.usbserial.driver.UsbSerialDriver
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
@@ -77,6 +80,7 @@ class MainActivity : FlutterActivity() {
                     setMulticastLock(call.argument<Boolean>("hold") == true)
                     result.success(null)
                 }
+                "scanQr" -> scanQr(result)
                 else -> result.notImplemented()
             }
         }
@@ -88,6 +92,18 @@ class MainActivity : FlutterActivity() {
         setMulticastLock(false)
         worker.shutdown()
         super.onDestroy()
+    }
+
+    /**
+     * One QR code through Google's code scanner: {text, bytes}, or null when
+     * the user backs out. Fails on a phone without Google Play services.
+     */
+    private fun scanQr(result: MethodChannel.Result) {
+        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        GmsBarcodeScanning.getClient(this, options).startScan()
+            .addOnSuccessListener { barcode -> result.success(mapOf("text" to barcode.rawValue, "bytes" to barcode.rawBytes)) }
+            .addOnCanceledListener { result.success(null) }
+            .addOnFailureListener { error -> result.error("scan", error.message ?: error.toString(), null) }
     }
 
     /** Android drops multicast packets (mDNS) unless an app holds this lock. */

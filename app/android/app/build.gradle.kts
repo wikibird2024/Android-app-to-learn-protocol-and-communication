@@ -65,4 +65,7 @@ dependencies {
     // Community USB-serial drivers (CH34x, CP210x, FTDI, PL2303, CDC-ACM),
     // used by MainActivity.kt. From jitpack (see ../build.gradle.kts).
     implementation("com.github.mik3y:usb-serial-for-android:3.11.0")
+    // Google code scanner: Play services shows the camera screen, so the app
+    // needs no camera permission. Used by MainActivity.kt "scanQr".
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

@@ -49,8 +49,8 @@ versionCode = CI run number. The "APK signer" notice must show SHA-256
   (the "What if…" editor).
 - **Byte formats are hand-written; native drivers come from community
   packages** (universal_ble, nfc_manager, share_plus, crypto for SHA-1) or
-  community native libraries (usb-serial-for-android via the Kotlin channel
-  in `MainActivity.kt`). Check a package's license and build files before
+  community native libraries (usb-serial-for-android and Google's code
+  scanner for QR, via the Kotlin channels in `MainActivity.kt`). Check a package's license and build files before
   adding it (flutter_blue_plus: commercial license; usb_serial: jcenter).
   mDNS (DNS) and WebSocket are hand-written on raw sockets on purpose:
   packages hide the bytes.
@@ -73,7 +73,7 @@ versionCode = CI run number. The "APK signer" notice must show SHA-256
 ## Known gaps
 
 - Nothing has run on a phone or a board yet: BLE, NFC, USB-OTG, Bluetooth
-  SPP, and all firmware need a bench check.
+  SPP, the QR camera scan, and all firmware need a bench check.
 - Thread: the app tool exists, the firmware has no `ot` command yet.
 - LoRa and LIN are notes only (no SX1262 / TJA1021).
 - Console UART carries both logs and replies; logs drop to WARN after boot

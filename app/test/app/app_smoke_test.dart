@@ -81,7 +81,7 @@ void main() {
 
   // Tools that start native work (BLE scan, NFC, serial list) on open are
   // left to the phone check; these open with no plugin call.
-  for (final id in ['tcp', 'udp', 'mqtt', 'http', 'coap', 'mdns', 'websocket', 'bridge', 'i2c', 'can', 'lora']) {
+  for (final id in ['tcp', 'udp', 'mqtt', 'http', 'coap', 'mdns', 'qr', 'websocket', 'bridge', 'i2c', 'can', 'lora']) {
     testWidgets('tool $id opens and shows its tabs', (tester) async {
       await _pumpApp(tester);
       final tool = toolById(id)!;
