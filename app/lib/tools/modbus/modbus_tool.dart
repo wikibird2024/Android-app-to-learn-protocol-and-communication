@@ -164,7 +164,7 @@ class _ModbusToolState extends ConsumerState<ModbusTool> {
           children: [
             ProfileBar(controllers: _fields, onLoaded: () => setState(() {})),
             SegmentedButton<String>(
-              segments: const [ButtonSegment(value: 'tcp', label: Text('TCP (Ethernet/Wi-Fi)')), ButtonSegment(value: 'rtu', label: Text('RTU (RS-485)'))],
+              segments: const [ButtonSegment(value: 'tcp', label: Text('TCP (network)')), ButtonSegment(value: 'rtu', label: Text('RTU (RS-485)'))],
               selected: {_fields.text('mode')},
               onSelectionChanged: _master != null ? null : (selection) => setState(() => _fields['mode'].text = selection.first),
             ),

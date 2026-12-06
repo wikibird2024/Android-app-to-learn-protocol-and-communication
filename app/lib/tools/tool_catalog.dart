@@ -16,9 +16,9 @@ import 'socket/socket_tool.dart';
 import 'websocket/websocket_tool.dart';
 
 enum ToolLayer {
-  network('Network / IoT', 'Over Wi-Fi or mobile data, straight from the phone', Icons.public),
+  network('Network / IoT', 'Wi-Fi or mobile data', Icons.public),
   wireless('Wireless', 'Radios: the phone\'s own, or the bridge\'s', Icons.wifi_tethering),
-  wired('Wired buses', 'Through USB-OTG or the ESP32 bridge', Icons.settings_ethernet);
+  wired('Wired buses', 'USB-OTG or the ESP32 bridge', Icons.settings_ethernet);
 
   const ToolLayer(this.title, this.subtitle, this.icon);
   final String title;

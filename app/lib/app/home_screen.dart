@@ -133,6 +133,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SliverToBoxAdapter(child: _GroupHeader(title: layer.title, subtitle: layer.subtitle, icon: layer.icon)),
         _tileGrid([for (final tool in toolCatalog) if (tool.layer == layer && !_isRarelyUsable(tool)) tool], keyPrefix: 'tile'),
       ],
+      const SliverToBoxAdapter(child: _NeedsLegend()),
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 24),
@@ -196,6 +197,31 @@ class _GroupHeader extends StatelessWidget {
   }
 }
 
+/// Says what the small badges on the tiles mean.
+class _NeedsLegend extends StatelessWidget {
+  const _NeedsLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Padding(
+      key: const ValueKey('home-needs-legend'),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+      child: Wrap(
+        spacing: 16,
+        children: [
+          for (final needs in [ToolNeeds.bridge, ToolNeeds.usbAdapter])
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [Icon(needs.icon, size: 14, color: style?.color), const SizedBox(width: 4), Text('needs ${needs.label}', style: style)],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One tool as an icon with its name. Long-press shows what it does and what
 /// it needs; a small badge marks tools that need more than the phone.
 class _ToolTileButton extends StatelessWidget {
@@ -221,9 +247,9 @@ class _ToolTileButton extends StatelessWidget {
             children: [
               Badge(
                 isLabelVisible: needsMore,
-                backgroundColor: colors.tertiaryContainer,
+                backgroundColor: colors.surfaceContainerHighest,
                 offset: const Offset(6, -4),
-                label: Icon(tool.needs.icon, size: 11, color: colors.onTertiaryContainer),
+                label: Icon(tool.needs.icon, size: 11, color: colors.onSurfaceVariant),
                 child: CircleAvatar(
                   radius: 22,
                   backgroundColor: colors.secondaryContainer,
@@ -301,7 +327,7 @@ class _StartHereCard extends StatelessWidget {
                                   ? Icon(Icons.check_circle, size: 22, color: colors.primary)
                                   : CircleAvatar(radius: 11, backgroundColor: colors.primary, child: Text('${index + 1}', style: theme.textTheme.labelSmall?.copyWith(color: colors.onPrimary))),
                               const SizedBox(width: 6),
-                              Flexible(child: Text(tool.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(color: onCard))),
+                              Flexible(child: Text(tool.tileName, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(color: onCard))),
                             ],
                           ),
                         ),
